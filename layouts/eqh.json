@@ -18,16 +18,6 @@
               }
             }
           ]
-        },
-        {
-          "id": "wsl",
-          "type": "block",
-          "content": {
-            "mod": "wsl"
-          },
-          "size": {
-            "px": 34
-          }
         }
       ],
       "size": {
@@ -35,7 +25,6 @@
       },
       "min": 44,
       "max": 480,
-      "hidden": true,
       "background": "chrome",
       "resizable": false
     },
