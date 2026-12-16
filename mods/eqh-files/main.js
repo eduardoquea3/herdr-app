@@ -303,7 +303,7 @@ export default class Files extends View {
     const { entry, path, depth, open } = row;
     const mark = this.marks[`${this.root}/${path}`];
     return h_flex().id(row.key).h(28).flex_none().pl(8 + depth * 18).pr(8).gap(7).items_center().rounded(7).cursor_pointer().hover(s => s.bg(t.hover))
-      .child(entry.dir ? svg(`mods/files-fast/chevron-${open ? "down" : "right"}.svg`).size(12).flex_none().text_color(t.dim) : div().w(12).flex_none())
+      .child(entry.dir ? svg(`mods/eqh-files/chevron-${open ? "down" : "right"}.svg`).size(12).flex_none().text_color(t.dim) : div().w(12).flex_none())
       .child(this.icon(entry, path, open, t, light))
       .child(div().flex_1().min_w(0).truncate().child(entry.name))
       .when(Boolean(mark), el => el.child(div().text_size(11).text_color(mark === "A" ? t.ansi2 : mark === "D" || mark === "U" ? t.ansi1 : t.blocked).child(mark)));
@@ -312,8 +312,8 @@ export default class Files extends View {
   icon(entry, path, open, t, light) {
     const icon = fileIcon(this.fileIcons, `${this.root}/${path}`, { dir: entry.dir, open, light });
     return icon ? image(icon).size(14).flex_none()
-      : entry.dir ? svg("mods/files-fast/folder.svg").size(14).flex_none().text_color(t.muted)
-        : svg("mods/files-fast/file.svg").size(14).flex_none().text_color(t.muted);
+      : entry.dir ? svg("mods/eqh-files/folder.svg").size(14).flex_none().text_color(t.muted)
+        : svg("mods/eqh-files/file.svg").size(14).flex_none().text_color(t.muted);
   }
 
   render(cx) {
