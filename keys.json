@@ -69,6 +69,6 @@
     "ctrl-v": "terminal.paste_image"
   },
   "layout:eqh": {
-    "ctrl-g": "tabs-lazygit.toggle"
+    "ctrl-g": "eqh-tabs.toggle"
   }
 }

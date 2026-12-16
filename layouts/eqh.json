@@ -40,7 +40,7 @@
               "id": "tabs",
               "type": "block",
               "content": {
-                "mod": "tabs-lazygit"
+                "mod": "eqh-tabs"
               },
               "window_drag": true
             }
