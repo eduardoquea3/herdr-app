@@ -84,6 +84,13 @@
                   "type": "stack",
                   "children": [
                     {
+                      "id": "runner",
+                      "type": "block",
+                      "content": {
+                        "mod": "runner"
+                      }
+                    },
+                    {
                       "id": "files",
                       "type": "block",
                       "content": {

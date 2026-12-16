@@ -1,6 +1,6 @@
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex, ScrollHandle } from "gpui-base";
-import { spaces, panes, run, openOverlay, theme, window, shared, setShared, layout, settings, nextCommand } from "herdr";
+import { spaces, panes, terminals, run, openOverlay, theme, window, shared, setShared, layout, settings, nextCommand } from "herdr";
 
 const LAZYGIT_PAGE = "lazygit";
 const FOCUS_REQUEST = "lazygit.focus-request";
@@ -29,6 +29,12 @@ function label(tab, lead) {
   const telling = live && live !== lead.terminal && live !== prog && !path && !live.includes("@") && live.toLowerCase() !== lead.program.key;
   return (tab.name === prog || !tab.named) && telling ? live : base;
 }
+
+// Must match the normalization in the runner mod.
+const norm = (path) => {
+  const p = (path ?? "").replace(/\\/g, "/").replace(/\/+$/, "");
+  return /^[A-Za-z]:/.test(p) ? p.toLowerCase() : p;
+};
 
 export default class Tabs extends View {
   init(_props, cx) {
@@ -123,6 +129,29 @@ export default class Tabs extends View {
     const stop = (_e, cx) => cx.stop_propagation();
     const button = (id, label, action) => div().id(id).size(24).flex_none().flex().items_center().justify_center().rounded(4).text_color(t.dim).hover(s => s.bg(t.hover).text_color(t.foreground))
       .on_mouse_down("left", stop).on_click(action).child(label);
+    // The project runner: a dot marks a live process of the focused folder's project.
+    const tabIds = new Set(shown.map((tab) => tab.id));
+    const cwd = panes().find((p) => p.focused && tabIds.has(p.tab))?.cwd
+      ?? panes().find((p) => tabIds.has(p.tab) && p.cwd)?.cwd ?? space?.folder;
+    const here = norm(cwd);
+    const projectRunning = !space?.machine && terminals().some((x) => {
+      const root = x.labels?.["herdr-runner.project"];
+      return x.state === "live" && root && (here === root || here.startsWith(`${root}/`));
+    });
+    const runnerOn = () => {
+      const root = layout(), panel = find(root, "panel");
+      return Boolean(panel) && !panel.hidden && find(root, "panel-body")?.active === "runner";
+    };
+    const runnerButton = () => div().id("runner").size(24).flex_none().flex().items_center().justify_center().gap(2).rounded(4)
+      .bg(runnerOn() ? t.selected : t.chrome).hover(s => s.bg(t.hover)).on_mouse_down("left", stop)
+      .on_click(() => {
+        if (runnerOn()) return run("layout.hide", { id: "panel" });
+        setShared("runner.request", { id: Date.now() });
+        run("layout.select", { stack: "panel-body", child: "runner" });
+        run("layout.show", { id: "panel" });
+      })
+      .child(svg("mods/runner/play.svg").size(13).text_color(projectRunning ? t.ansi2 : t.muted))
+      .when(projectRunning, el => el.child(div().size(5).rounded(3).bg(t.ansi2)));
     const item = (c, i) => {
       const lead = panes().find(p => p.tab === c.id && p.program?.agent) ?? panes().find(p => p.tab === c.id);
       const program = lead?.program;
@@ -152,8 +181,9 @@ export default class Tabs extends View {
       : 10;
     const panel = find(root, "panel"), body = find(root, "panel-body");
     let enabled = shared("workspace.panels") ?? ["files", "changes"];
-    if (shared("layout") === "eqh" && !enabled.includes(LAZYGIT_PAGE)) {
-      enabled = [...enabled, LAZYGIT_PAGE];
+    const missing = shared("layout") === "eqh" ? [LAZYGIT_PAGE, "runner"].filter((id) => !enabled.includes(id)) : [];
+    if (missing.length) {
+      enabled = [...enabled, ...missing];
       setShared("workspace.panels", enabled);
     }
     this.syncPanel(space, panel, body, enabled);
@@ -178,6 +208,7 @@ export default class Tabs extends View {
       .child(h_flex().id("tab-scroll").flex_1().min_w(0).h_full().items_center().gap(3).overflow_x_scrollbar().track_scroll(this.scroll)
         .on_size_change((_size, cx) => { if (active >= 0) { this.scroll.scroll_to_item(active); cx.notify(); } })
         .children(shown.map(item)))
+      .when(shared("layout") === "eqh" && Boolean(cwd) && !space?.machine, el => el.child(runnerButton()))
       .child(button("tab-new", "+", () => openOverlay({ mod: "new-menu", kind: "popup", width: 250, height: 512 })))
       .when(enabled.includes("files"), el => el.child(panelButton("files", "mods/files/file.svg")))
       .when(enabled.includes("changes"), el => el.child(panelButton("changes", "mods/changes/changes.svg")))
