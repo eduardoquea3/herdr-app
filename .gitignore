@@ -43,3 +43,8 @@ node_modules
 /mods/workspace-chrome/
 /mods/workspace-status/
 /mods/worktree/
+# Herdr-generated copies of edited built-in mods and cached release media
+/mods/files-edited/
+/mods/files-edited-2/
+/mods/files-edited-3/
+/update-notes-media/
