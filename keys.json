@@ -47,7 +47,7 @@
     "ctrl-b": "layout.toggle:sidebar",
     "ctrl-shift-n": "space.new",
     "ctrl-shift-t": "tab.new",
-    "ctrl-p": "mod.open:picker",
+    "ctrl-k": "mod.open:picker",
     "ctrl-shift-p": "app.palette",
     "ctrl-,": "app.settings",
     "ctrl-shift-o": "pane.split:right",
@@ -69,6 +69,7 @@
     "ctrl-v": "terminal.paste_image"
   },
   "layout:eqh": {
-    "ctrl-g": "eqh-tabs.toggle"
+    "ctrl-alt-n": "eqh-tabs.worktree-new",
+    "ctrl-alt-o": "eqh-tabs.worktree-open"
   }
 }
