@@ -2,9 +2,6 @@ import { View, div, svg, image } from "gpui-kit";
 import { h_flex, ScrollHandle } from "gpui-base";
 import { spaces, panes, terminals, run, openOverlay, theme, window, shared, setShared, layout, settings, nextCommand } from "herdr";
 
-const LAZYGIT_PAGE = "lazygit";
-const FOCUS_REQUEST = "lazygit.focus-request";
-
 function find(node, id) {
   if (node?.id === id) return node;
   for (const child of node?.children ?? []) {
@@ -46,22 +43,23 @@ export default class Tabs extends View {
     cx.spawn(async () => {
       for (;;) {
         const command = await nextCommand();
-        if (command === "toggle") this.toggleLazygit();
+        if (command === "worktree-new") this.openWorktree("new");
+        if (command === "worktree-open") this.openWorktree("open");
       }
     });
   }
 
-  toggleLazygit() {
-    const root = layout(), panel = find(root, "panel"), body = find(root, "panel-body");
-    if (panel && !panel.hidden && body?.active === LAZYGIT_PAGE) {
-      setShared(FOCUS_REQUEST, null);
-      run("layout.hide", { id: "panel" });
-      return;
-    }
+  openWorktree(action) {
     const space = spaces().find((s) => s.active);
-    if (space) setShared(FOCUS_REQUEST, { space: space.id, id: Date.now() });
-    run("layout.select", { stack: "panel-body", child: LAZYGIT_PAGE });
-    run("layout.show", { id: "panel" });
+    if (!space) return;
+    const folder = panes().find((p) => p.focused)?.cwd;
+    openOverlay({
+      mod: "worktree",
+      kind: "dialog",
+      width: action === "open" ? 560 : 460,
+      height: action === "open" ? 480 : 280,
+      props: { space: space.id, folder, action },
+    });
   }
 
   // One tab per wheel notch. A touchpad or smooth-scrolling mouse sends many
@@ -181,9 +179,10 @@ export default class Tabs extends View {
       : 10;
     const panel = find(root, "panel"), body = find(root, "panel-body");
     let enabled = shared("workspace.panels") ?? ["files", "changes"];
-    const missing = shared("layout") === "eqh" ? [LAZYGIT_PAGE, "runner"].filter((id) => !enabled.includes(id)) : [];
-    if (missing.length) {
-      enabled = [...enabled, ...missing];
+    const stale = enabled.includes("lazygit"); // saved by the removed Lazygit panel
+    const missing = shared("layout") === "eqh" && !enabled.includes("runner") ? ["runner"] : [];
+    if (missing.length || stale) {
+      enabled = [...enabled.filter((id) => id !== "lazygit"), ...missing];
       setShared("workspace.panels", enabled);
     }
     this.syncPanel(space, panel, body, enabled);
@@ -197,11 +196,6 @@ export default class Tabs extends View {
           else { run("layout.select", { stack: "panel-body", child: id }); run("layout.show", { id: "panel" }); }
         }).child(svg(icon).size(14));
     };
-    const lazygitOn = panel && !panel.hidden && body?.active === LAZYGIT_PAGE;
-    const lazygitButton = () => h_flex().id("panel-lazygit").size(24).flex_none().flex().items_center().justify_center().rounded(4)
-      .text_color(lazygitOn ? t.foreground : t.muted).bg(lazygitOn ? t.selected : t.chrome)
-      .hover(s => s.bg(t.hover)).on_mouse_down("left", stop)
-      .on_click(() => this.toggleLazygit()).child(svg("mods/lazygit-panel/lazygit.svg").size(14));
     return h_flex().size_full().min_w(0).px(10).pl(lightsPadding).gap(3).items_center().bg(t.chrome).border_b(1).border_color(t.border)
       .on_mouse_up("left", () => { this.pressed = null; })
       .on_scroll_wheel(e => this.wheel(e))
@@ -211,8 +205,6 @@ export default class Tabs extends View {
       .when(shared("layout") === "eqh" && Boolean(cwd) && !space?.machine, el => el.child(runnerButton()))
       .child(button("tab-new", "+", () => openOverlay({ mod: "new-menu", kind: "popup", width: 250, height: 512 })))
       .when(enabled.includes("files"), el => el.child(panelButton("files", "mods/files/file.svg")))
-      .when(enabled.includes("changes"), el => el.child(panelButton("changes", "mods/changes/changes.svg")))
-      .when(shared("layout") === "eqh", el => el.child(lazygitButton()))
       .when(w?.buttons, el => el.child(button("minimize", w.platform === "windows" ? svg("mods/eqh-tabs/win-min.svg").size(16) : "−", () => run("window.minimize")))
         .child(button("maximize", w.platform === "windows" ? svg(`mods/eqh-tabs/${w.maximized ? "win-restore" : "win-max"}.svg`).size(16) : "□", () => run("window.maximize")))
         .child(button("close-window", w.platform === "windows" ? svg("mods/eqh-tabs/win-close.svg").size(16) : svg("mods/pane/close.svg").size(13), () => run("window.close"))));
