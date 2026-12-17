@@ -96,32 +96,9 @@
                       "content": {
                         "mod": "eqh-files"
                       }
-                    },
-                    {
-                      "id": "changes",
-                      "type": "block",
-                      "content": {
-                        "mod": "changes"
-                      }
-                    },
-                    {
-                      "id": "lazygit",
-                      "type": "column",
-                      "children": [
-                        {
-                          "id": "lazygit-bar",
-                          "type": "block",
-                          "content": {
-                            "mod": "lazygit-panel"
-                          },
-                          "size": {
-                            "px": 30
-                          }
-                        }
-                      ]
                     }
                   ],
-                  "active": "lazygit"
+                  "active": "files"
                 }
               ],
               "size": {
