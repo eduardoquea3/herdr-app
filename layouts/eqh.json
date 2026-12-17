@@ -14,7 +14,7 @@
               "id": "spaces-agents",
               "type": "block",
               "content": {
-                "mod": "space-agents"
+                "mod": "eqh-spaces"
               }
             }
           ]
@@ -87,7 +87,7 @@
                       "id": "runner",
                       "type": "block",
                       "content": {
-                        "mod": "runner"
+                        "mod": "eqh-runner"
                       }
                     },
                     {

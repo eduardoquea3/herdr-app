@@ -150,7 +150,7 @@ export default class Tabs extends View {
         run("layout.select", { stack: "panel-body", child: "runner" });
         run("layout.show", { id: "panel" });
       })
-      .child(svg("mods/runner/play.svg").size(13).text_color(projectRunning ? t.ansi2 : t.muted))
+      .child(svg("mods/eqh-runner/play.svg").size(13).text_color(projectRunning ? t.ansi2 : t.muted))
       .when(projectRunning, el => el.child(div().size(5).rounded(3).bg(t.ansi2)));
     const item = (c, i) => {
       const lead = panes().find(p => p.tab === c.id && p.program?.agent) ?? panes().find(p => p.tab === c.id);
